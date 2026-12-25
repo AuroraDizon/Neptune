@@ -1,0 +1,18 @@
+Neptune is made by Solless. These are the works of others in it, or that it can fetch for you.
+
+FONTS
+All under the SIL Open Font License 1.1. Names and makers are listed below.
+
+PDF.JS 3.11.174, which shows PDFs
+Copyright Mozilla Foundation and contributors. Apache License 2.0, given in full below.
+
+NATURAL VOICES (Windows only, downloaded only when you ask for one)
+Piper, copyright Michael Hansen and contributors, MIT License. https://github.com/rhasspy/piper
+It uses eSpeak NG, GNU General Public License 3, whose source code is at
+https://github.com/espeak-ng/espeak-ng. Piper runs as a separate program and is not part of Neptune.
+ONNX Runtime, copyright Microsoft Corporation, MIT License.
+The voices were made for Piper from openly licensed recordings. Each voice is downloaded with a
+description of the recordings it was made from and their license.
+
+PICTURES
+The planet and Neptune's logo were made by Solless.

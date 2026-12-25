@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neptune</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<div id="sky" aria-hidden="true"><canvas id="stars"></canvas><img id="planet" src="neptune.webp" alt=""></div>
+
+<canvas id="aurora" width="420" height="150" aria-hidden="true"></canvas>
+
+<button id="moon" aria-expanded="false" aria-controls="tools" aria-label="Open the novel tools"><img src="logo.webp" alt=""><span>Novel tools</span></button>
+<div id="corner"><span id="saved" role="status">Saved</span><button id="reading" class="quiet">Read</button><button id="readme" class="quiet">Read to me</button><button id="full" class="quiet">Just write</button></div>
+
+<div id="bar" role="toolbar" aria-label="Writing"></div>
+
+<aside id="tools" aria-label="Novel tools" hidden>
+  <div id="which"><button id="sect" aria-expanded="false" aria-controls="tabs"></button><nav id="tabs" hidden></nav></div>
+  <div id="pane"></div>
+  <nav id="foot" aria-label="Novels, devices and settings"></nav>
+</aside>
+
+<main id="desk" class="desk">
+  <div id="oldbar" hidden></div>
+  <article id="sheet" class="sheet">
+    <p id="where"></p>
+    <h1 id="sname" contenteditable="true" role="textbox" aria-label="Scene name" spellcheck="false"></h1>
+    <div id="page" class="page" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Scene text" data-empty="Begin anywhere."></div>
+    <button id="next" class="quiet"></button>
+  </article>
+</main>
+<section id="desk2" class="desk" hidden aria-label="Second scene">
+  <div id="sidebar"></div>
+  <div id="sidescrap" hidden></div>
+  <div id="sidepdf" hidden></div>
+  <article class="sheet"><div id="page2" class="page" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Second scene's text" data-empty="Begin anywhere."></div></article>
+</section>
+
+<section id="board" hidden aria-label="Scene cards"></section>
+<section id="flow" hidden aria-label="Currents"></section>
+<section id="scrapbig" hidden aria-label="Scrap paper"></section>
+<section id="pdfbig" hidden aria-label="PDF"></section>
+<section id="sync" hidden aria-label="Bring in a Scrivener project"></section>
+<section id="book" hidden aria-label="Read mode"></section>
+<button id="count" aria-label="Words in this scene. Open the statistics."></button>
+<div id="reader" role="toolbar" aria-label="Read to me" hidden></div>
+<button id="cloud" hidden aria-label="Syncing is waiting. Open Devices.">Not synced yet</button>
+<section id="welcome" hidden aria-label="Welcome"></section>
+<div id="toast" role="status" hidden></div>
+
+<script src="keep.js"></script>
+<script src="book.js"></script>
+<script src="merge.js"></script>
+<script src="join.js"></script>
+<script src="word.js"></script>
+<script src="vendor/words.js"></script>
+<script src="vendor/sync.js"></script>
+<script src="vendor/paper.js"></script>
+<script src="vendor/draw.js"></script>
+<script src="vendor/notebooks.js"></script>
+<script src="syncing.js"></script>
+<script src="read.js"></script>
+<script src="readmode.js"></script>
+<script src="pdfview.js"></script>
+<script src="scrap.js"></script>
+<script src="currents.js"></script>
+<script src="timewarp.js"></script>
+<script src="scrivener.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

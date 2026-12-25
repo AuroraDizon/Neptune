@@ -45,3 +45,7 @@ async function net({ method, url, headers, body, timeout }) {
   const r = await fetch('/_net', { method: 'POST', body: body ?? '', headers: { 'X-To': encodeURIComponent(JSON.stringify({ method, url, headers, timeout })) } }); if (r.status === 502) throw Error('no answer'); if (!r.ok) throw Error('failed');
   return { status: +r.headers.get('X-Status'), headers: JSON.parse(decodeURIComponent(r.headers.get('X-Headers'))), bytes: new Uint8Array(await r.arrayBuffer()) };
 }
+// home servers that answer on this network
+const find = async () => Droid ? new Promise(k => { const id = ++askedN; asked.set(id, k); Droid.find(id); }) : (await fetch('/_find')).json();
+// Windows only: this PC as the home server (synchome/home.go). what: on, off, allow
+const home = async what => { if (Droid) return {}; const r = await fetch('/_home' + (what ? '?do=' + what : ''), { method: what ? 'POST' : 'GET' }); if (!r.ok) throw Error((await r.text()).trim()); return r.json(); };

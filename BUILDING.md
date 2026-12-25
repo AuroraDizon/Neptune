@@ -4,7 +4,7 @@ The pages in `web/` are shared by both apps. The Go files here are the Windows a
 
 **Windows** (needs Go and Python 3):
 
-    python3 tools/winres.py neptune.ico 1.1.1
+    python3 tools/winres.py neptune.ico 1.2.0
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o Neptune.exe .
 
 **Android** (on Debian or Ubuntu; `android/build.sh` lists the packages):
@@ -14,6 +14,8 @@ The pages in `web/` are shared by both apps. The Go files here are the Windows a
 Put your own `key.jks` and `key.pass` in `android/`, or let the first build make them. Keep them safe and private: every update needs the same key.
 
 `sync.js`, `words.js`, `notebooks.js`, `paper.js` and `draw.js` in `web/vendor/` are copies of the ones in [Solless Sync](https://github.com/AuroraDizon/SollessSync)'s `js/`.
+
+`synchome/` (the server behind "Use this PC to sync my devices") is a copy too. Change these in Solless Sync first, then copy them here.
 
 ## Tests
 
@@ -26,7 +28,7 @@ They need Node.js with Playwright. Some also need Java, or Solless Sync and Temp
 For the tablet tests, download `org.json:json:20240303` from Maven Central as `test/java/json.jar`, then:
 
     mkdir -p test/cls && (cd test/cls && jar xf ../java/json.jar)
-    javac -cp test/cls -d test/cls test/java/Fake.java android/src/app/solless/neptune/{Shelf,Away}.java
+    javac -cp test/cls -d test/cls test/java/Fake.java android/src/app/solless/neptune/{Shelf,Away,Find}.java
 
 Run these inside `test/`:
 
@@ -35,6 +37,7 @@ Run these inside `test/`:
 - `node warp.js`: Time warp (needs Java)
 - `node sync.js`: two devices and the real server
 - `node android.js`: the tablet's pages with the real Java files (run `t.js` first, which makes a file it needs)
+- `node home.js`: "Use this PC to sync my devices" (needs Java, and port 47931 free)
 - `node both.js`: Tempest and Neptune together
 
 `Main.java` (the window, the file chooser and the voices) is not covered by them.

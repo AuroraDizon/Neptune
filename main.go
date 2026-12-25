@@ -11,9 +11,11 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"neptune/synchome"
 )
 
-const appVersion = "1.1.1"
+const appVersion = "1.2.0"
 
 const firstPort = 47941
 
@@ -23,6 +25,10 @@ type session struct {
 }
 
 func main() {
+	if synchome.Asked() { // not to show a window, but to be the home server
+		synchome.Run()
+		return
+	}
 	dir := flag.String("data", "", "folder to keep novels in")
 	docs := flag.String("documents", "", "the Documents folder")
 	noWindow := flag.Bool("no-window", false, "don't open a window; print its address (for testing)")
@@ -84,6 +90,7 @@ func main() {
 	b, _ := json.Marshal(session{a.port, a.token})
 	os.WriteFile(sesFile, b, 0o600)
 	go http.Serve(ln, a)
+	go a.home.Refresh()
 	url := a.ticket()
 	if *noWindow {
 		fmt.Println(url)

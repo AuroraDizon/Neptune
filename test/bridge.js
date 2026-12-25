@@ -1,5 +1,5 @@
 // Stands in for Android's bridge in the page; Fake.java does the work.
 module.exports=()=>{const call=(f,args,body)=>{const x=new XMLHttpRequest();x.open('POST','/_b/'+f,false);x.setRequestHeader('X-Arg',encodeURIComponent(args.join('\n')));x.send(body??'');return x.responseText==='true'};
  window.log=[];window.NeptuneAndroid={write:(n,t)=>call('write',[n],t),begin:n=>call('begin',[n]),more:s=>call('more',[],s),done:()=>call('done',[]),drop:i=>call('drop',[i]),bin:i=>call('bin',[i]),warpCopy:(p,t)=>call('warpCopy',[p,t]),copyBegin:(i,t)=>call('copyBegin',[i,t]),copyDone:()=>call('done',[]),hand:(i,h)=>{log.push(h);return true},incoming:()=>'[]',
- net:(id,ask)=>{fetch('/_b/net',{method:'POST',body:id+'\n'+ask}).then(r=>r.json()).then(r=>netDone(id,r))},netDrop(){},full:o=>log.push('full '+o),
+ net:(id,ask)=>{fetch('/_b/net',{method:'POST',body:id+'\n'+ask}).then(r=>r.json()).then(r=>netDone(id,r))},netDrop(){},find:id=>{fetch('/_b/find',{method:'POST'}).then(r=>r.json()).then(r=>netDone(id,r))},full:o=>log.push('full '+o),
  voices:()=>JSON.stringify([{id:'fr-x',name:'French, voice 1',lang:'fr-FR'},{id:'en-x',name:'English, voice 1',lang:'en-US'}]),say:(id,t,v,r)=>{log.push(v+': '+t.trim());setTimeout(()=>neptuneSaid(id,true),700)},hush:()=>{}}};

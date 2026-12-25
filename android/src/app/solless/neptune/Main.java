@@ -318,6 +318,9 @@ public class Main extends Activity {
         @JavascriptInterface public void net(final int id, final String ask) {
             pool.execute(new Runnable() { public void run() { js("netDone(" + id + "," + Away.reach(new File(getCacheDir(), "net"), id, ask) + ")"); } });
         }
+        @JavascriptInterface public void find(final int id) {
+            pool.execute(new Runnable() { public void run() { js("netDone(" + id + "," + Find.servers(47931) + ")"); } });
+        }
         @JavascriptInterface public void netDrop(int id) {
             new File(getCacheDir(), "net/" + id + ".in").delete();
             new File(getCacheDir(), "net/" + id + ".out").delete();

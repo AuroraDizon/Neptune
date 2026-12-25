@@ -22,6 +22,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"neptune/synchome"
 )
 
 //go:embed web
@@ -30,6 +32,7 @@ var webFS embed.FS
 type App struct {
 	shelf  Shelf
 	out    Out
+	home   *synchome.Home // the switch "Use this PC to sync my devices"
 	voices Voices
 	books  string // Documents\\Tempest, where that app puts its PDFs
 	port   int
@@ -46,7 +49,7 @@ type App struct {
 func newID(n int) string { b := make([]byte, n); rand.Read(b); return hex.EncodeToString(b) }
 
 func newApp(dir, docs string) *App {
-	return &App{shelf: Shelf{dir: dir}, out: Out{dir: dir, docs: filepath.Join(docs, "Neptune")}, voices: Voices{dir: dir}, books: filepath.Join(docs, "Tempest"), token: newID(24), tickets: map[string]time.Time{}, windows: map[chan struct{}]bool{}, seen: time.Now().Add(time.Minute)}
+	return &App{home: synchome.NewHome(), shelf: Shelf{dir: dir}, out: Out{dir: dir, docs: filepath.Join(docs, "Neptune")}, voices: Voices{dir: dir}, books: filepath.Join(docs, "Tempest"), token: newID(24), tickets: map[string]time.Time{}, windows: map[chan struct{}]bool{}, seen: time.Now().Add(time.Minute)}
 }
 
 type pong struct {
@@ -191,6 +194,8 @@ func (a *App) files_(w http.ResponseWriter, r *http.Request, p string) {
 		send(w, name)
 	case p == "/_voices":
 		a.voices.serve(w, r)
+	case p == "/_home" || p == "/_find":
+		a.home.ServeHTTP(w, r)
 	case p == "/_net":
 		passOn(w, r)
 	case p == "/_say":

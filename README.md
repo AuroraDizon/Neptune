@@ -9,6 +9,6 @@ A calm place to write a novel, on Windows and Android. Made by Solless.
 - Reads your writing aloud
 - Shows PDFs and [Tempest](https://github.com/AuroraDizon/Tempest) notebooks beside the page
 
-Everything stays on your own devices. If you want the same novels on several of them, they can sync through [Solless Sync](https://github.com/AuroraDizon/SollessSync), a small program on a computer at home that only ever sees locked data.
+Everything stays on your own devices. If you want the same novels on several of them, one Windows PC at home can sync them: turn on "Use this PC to sync my devices" there, and the others find it on your home network. [Solless Sync](https://github.com/AuroraDizon/SollessSync) does the same on a home server. Either way, that computer passes along locked data.
 
 To build it yourself, see [BUILDING.md](BUILDING.md). The fonts and other works in Neptune are listed in [web/LICENSES.txt](web/LICENSES.txt).

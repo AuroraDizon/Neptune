@@ -1,7 +1,7 @@
 {
 const $ = s => document.querySelector(s), root = document.documentElement, body = document.body;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const VERSION = '1.2.0', HOUR = 36e5;
+const VERSION = '1.3.0', HOUR = 36e5;
 const NOVEL = BOOK; let n = 0; const uid = () => 's' + Date.now().toString(36) + (n++ % 36).toString(36) + [...crypto.getRandomValues(new Uint8Array(6))].map(x => (x % 36).toString(36)).join('');
 
 // ---------- the novel ----------
@@ -369,13 +369,15 @@ document.addEventListener('change', e => { if (/^scriv(dir|zip)$/.test(e.target.
 const currents = Currents({ S: () => S, order, save, change, esc, pane: drawPane });
 function bigScrap(on) { const b = $('#scrapbig'); b.hidden = !on; if (on) { b.innerHTML = '<div></div>'; scrap.mount(b.firstChild, true); } else { b.innerHTML = ''; drawPane(); drawSide(); } }
 function bigPdf(on) { const b = $('#pdfbig'); b.hidden = !on; b.innerHTML = ''; $('#sidepdf').innerHTML = ''; if (on) { reader.stop(); pdfs.mount(b, true); b.querySelector('.pdfroll')?.focus({ preventScroll: true }); } else { pdfs.off(); drawPane(); drawSide(); } }
-const pdfs = PdfView({ books: () => syncing.books, S: () => S, save: quiet => quiet ? (clearTimeout(timer), timer = setTimeout(store, 600)) : save(), toast, esc, big: bigPdf, beside() { S.side = 'pdf'; viewing = null; save(); redraw(); if (innerWidth < 1000) tools(false); },
+const library = Library({ sync: () => syncing.sync, toast, esc, open: (i, page) => pdfs.open(i, page), novel: () => S && !draft ? { id: S.id, title: S.title } : null, past: () => settings.pdfPast ||= [], load: i => pdfs.fetchDoc(i), pdfjs: () => pdfs.pdfjs(), reads: !Droid, connect: 'Connect this device in Devices first.',
+  store: { read: () => Keep.read('notebooks/library.json'), write: t => Keep.text('notebooks/library.json', t), pic: k => Keep.file(`notebooks/libpic.${k}.jpg`), keepPic: (k, b) => Keep.blob(`notebooks/libpic.${k}.jpg`, b), text: h => Keep.read(`notebooks/libtext.${h}.json`), keepText: (h, t) => Keep.text(`notebooks/libtext.${h}.json`, t) } });
+const pdfs = PdfView({ sync: () => syncing.sync, synced: () => !!settings.sync?.words, library: () => library, past: () => settings.pdfPast ||= [], books: () => syncing.books, S: () => S, save: quiet => quiet ? (clearTimeout(timer), timer = setTimeout(store, 600)) : save(), toast, esc, big: bigPdf, beside() { S.side = 'pdf'; viewing = null; save(); redraw(); if (innerWidth < 1000) tools(false); },
   live: () => !$('#sidepdf').hidden || !$('#pdfbig').hidden, changed() { if (!$('#pdfbig').hidden) return bigPdf(true); $('#sidepdf').innerHTML = ''; if (S.side !== 'pdf') S.side = 'pdf'; save(); redraw(); if (innerWidth < 1000) tools(false); } });
 const scrap = Scrap({ S: () => S, save, change, toast, big: bigScrap });
 // ---------- opening novels ----------
 let sure = '';
 function blank(title) { const id = uid(); return { id: uid(), title, chapters: [{ id: uid(), name: 'Chapter 1', scenes: [id] }], scenes: { [id]: { name: 'New scene', card: '', note: '', text: [], old: [], oldIn: true } }, people: [], places: [], deep: [], currents: [], days: {} }; }
-function wear(N, isDraft = false) { if (S) shelved.delete(S.id); shelved.delete(N.id); reader.stop(); viewing = null; query = ''; arrange = false; last = page; sure = ''; copied = ''; clearTimeout(copyT); $('#toast').hidden = true; for (const x of ['#board', '#scrapbig', '#pdfbig', '#sync']) $(x).hidden = true; if (currents.open) currents.close(); getSelection().removeAllRanges(); draft = isDraft; S = person(N); look(); drawPage(true); drawPane(); }
+function wear(N, isDraft = false) { if (S) shelved.delete(S.id); shelved.delete(N.id); reader.stop(); viewing = null; query = ''; arrange = false; last = page; sure = ''; copied = ''; clearTimeout(copyT); $('#toast').hidden = true; for (const x of ['#board', '#scrapbig', '#pdfbig', '#sync']) $(x).hidden = true; if (currents.open) currents.close(); getSelection().removeAllRanges(); draft = isDraft; S = person(N); library.novel(); look(); drawPage(true); drawPane(); }
 async function addNovel(N) { await store(); wear(N); list.push({ id: N.id, title: N.title }); $('#welcome').hidden = true; await store(); warp.opened(); if (innerWidth < 1000) tools(false); }
 async function openNovel(id) { await store(); shelved.delete(id); let N; try { N = await build(id); } catch { return toast('That novel could not be read. Nothing in it was changed.'); } remember(N); wear(N); $('#welcome').hidden = true; store(); warp.opened(); if (innerWidth < 1000) tools(false); }
 function remember(N) { written.set(N.id + '/novel.json', novelDoc(N)); for (const [k, s] of Object.entries(N.scenes)) if (!s.lost) written.set(`${N.id}/scenes/${k}.json`, sceneDoc(s)); }
@@ -398,7 +400,8 @@ const docsOf = N => new Map([['n', novelDoc(N)], ['p', J_(N.scrap)], ['d-' + set
 const fileOf = t => t === 'n' ? 'novel.json' : t === 'p' ? 'scrap.json' : t[0] === 'd' ? `days/${t.slice(2)}.json` : `scenes/${t.slice(2)}.json`;
 const shelved = new Map(); // novels that aren't open, as they were last read
 const syncing = Syncing({ settings: () => settings, toast, esc, pane: () => S.tab === 'Devices' && drawPane(), saveSettings: () => { settle(); const t = J_(settings); written.set('settings.json', t); return Keep.text('settings.json', t); },
-  status() { const e = $('#syncline'); if (e) e.textContent = syncing.line(); $('#cloud').hidden = !syncing.on || syncing.state === 'ok' || syncing.state === 'starting'; },
+  status() { const e = $('#syncline'); if (e) e.textContent = syncing.line(); $('#cloud').hidden = !syncing.on || syncing.state === 'ok' || syncing.state === 'starting'; if (syncing.state === 'ok') { library.online(); pdfs.online(); } },
+  news: l => library.news(l),
   novels: async () => list.map(x => x.id), pdfjs: () => pdfs.pdfjs(), books: id => pdfs.updated(id),
   async local(id) { if (S?.id === id && !draft) return docsOf(S); if (!shelved.has(id)) { const m = new Map(), n = await Keep.read(id + '/novel.json'); if (n) { m.set('n', J_(n)); const p = await Keep.read(id + '/scrap.json'); if (p) m.set('p', J_(p)); const d = await Keep.read(`${id}/days/${settings.device}.json`); if (d) m.set('d-' + settings.device, J_(d)); } for (const [k, v] of Object.entries(await Keep.folder(id, 'scenes'))) if (v?.text) m.set('s-' + k, J_(v)); shelved.set(id, m); } return shelved.get(id); },
   async take(id, t, text, how) { const v = JSON.parse(text);
@@ -484,6 +487,6 @@ addEventListener('resize', stars);
 })().catch(e => { console.error(e); body.replaceChildren('Neptune could not read its files. Close it and open it again. ' + e.message); });
 window.neptuneIn = async () => { for (const f of await Keep.incoming()) { if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) await pdfs.take(await Keep.incomingFile(f.id), f.name.replace(/\.pdf$/i, '')); else toast('Neptune can open PDFs that way. For a Scrivener project, use My novels.'); } };
 window.neptuneHide = () => { leaving = true; store(); leaving = false; copyLater(50); };
-window.neptuneBack = () => { if (!$('#welcome').hidden) return false; const up = book.on || body.classList.contains('only') || !$('#tools').hidden || viewing || boardUp() || currents.open || ['#sync', '#scrapbig', '#pdfbig'].some(x => !$(x).hidden) || reader.open; if (up) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return !!up; };
+window.neptuneBack = () => { if (!$('#welcome').hidden) return false; if (library.back()) return true; const up = book.on || body.classList.contains('only') || !$('#tools').hidden || viewing || boardUp() || currents.open || ['#sync', '#scrapbig', '#pdfbig'].some(x => !$(x).hidden) || reader.open; if (up) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return !!up; };
 window.neptuneState = () => ({ ...S, list, settings, draft });
 }

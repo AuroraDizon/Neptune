@@ -32,7 +32,7 @@ function Syncing(api) { // api: {settings(), novels(), local(id) -> Map(thing ->
   let books = null; const NB = { get: async k => { const b = await Keep.file('notebooks/' + k); return b && new Uint8Array(await b.arrayBuffer()); }, put: (k, b) => Keep.blob('notebooks/' + k, new Blob([b])).catch(() => {}), drop: k => Keep.bin('notebooks/' + k).catch(() => {}) };
   async function shelf() { let state = null; if (cfg().since) try { state = await Keep.read('notebooks.json'); } catch {} if (cfg().since && !state) { cfg().since = 0; } books = Notebooks({ sync, pdfjs: api.pdfjs, state, cache: NB, updated: id => api.books(id) }); api.books(); }
   async function loop() { const me = ++run; let wait = 2000, quick = true; while (on && me === run) { try {
-      const r = await sync.changes(cfg().since || 0, quick ? 0 : 25); if (me !== run) return;
+      const r = await sync.changes(cfg().since || 0, quick ? 0 : 25); if (me !== run) return; api.answered(sync.address);
       if (r.restarted) { cfg().since = 0; books.forget(); for (const id of await api.novels()) for (const [t, v] of await bases(id)) await common(id, t, 0, v.data); await api.saveSettings(); continue; }
       if (r.items.length) { await solo(() => pull(r.items)); await books.take(r.items); api.news(r.items); if (r.items.some(i => i.path.startsWith('tempest/'))) await Keep.text('notebooks.json', JSON.stringify(books.state())); } if (me !== run) return; if (cfg().since !== r.since) { cfg().since = r.since; await api.saveSettings(); }
       if (quick || r.items.length) await push(); else tell('ok'); quick = false; wait = 2000;

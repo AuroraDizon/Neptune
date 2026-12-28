@@ -30,13 +30,14 @@ import (
 var webFS embed.FS
 
 type App struct {
-	shelf  Shelf
-	out    Out
-	home   *synchome.Home // the switch "Use this PC to sync my devices"
-	voices Voices
-	books  string // Documents\\Tempest, where that app puts its PDFs
-	port   int
-	token  string
+	shelf   Shelf
+	out     Out
+	updates *synchome.Fresh // updates from the home server
+	home    *synchome.Home  // the switch "Use this PC to sync my devices"
+	voices  Voices
+	books   string // Documents\\Tempest, where that app puts its PDFs
+	port    int
+	token   string
 
 	mu      sync.Mutex
 	tickets map[string]time.Time
@@ -194,6 +195,8 @@ func (a *App) files_(w http.ResponseWriter, r *http.Request, p string) {
 		send(w, name)
 	case p == "/_voices":
 		a.voices.serve(w, r)
+	case p == "/_update":
+		a.updates.ServeHTTP(w, r)
 	case p == "/_home" || p == "/_find":
 		a.home.ServeHTTP(w, r)
 	case p == "/_net":

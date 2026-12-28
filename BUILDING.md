@@ -4,7 +4,7 @@ The pages in `web/` are shared by both apps. The Go files here are the Windows a
 
 **Windows** (needs Go and Python 3):
 
-    python3 tools/winres.py neptune.ico 1.3.0
+    python3 tools/winres.py neptune.ico 1.4.0
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o Neptune.exe .
 
 **Android** (Windows or Linux; needs a JDK, the Android build tools and platform android-35):
@@ -18,6 +18,12 @@ For `build.sh`, put your own `key.jks` and `key.pass` in `android/`, or let the 
 `sync.js`, `words.js`, `notebooks.js`, `paper.js`, `draw.js` and `library.js` in `web/vendor/` are copies of the ones in [Solless Sync](https://github.com/AuroraDizon/SollessSync)'s `js/`.
 
 `synchome/` (the server behind "Use this PC to sync my devices") is a copy too. Change these in Solless Sync first, then copy them here.
+
+The planet behind the page is drawn by `web/planet.js` from `web/clouds.webp`, which `python tools/planet.py web/clouds.webp` makes (numpy and Pillow). `web/neptune.webp` is a still of it, for devices without WebGL.
+
+## Updates
+
+The app asks the home server it syncs with for a newer version, fetches and checks it, and offers it (`synchome/fresh.go`, `Fresh.java`, `update.js`; all but `Fresh.java` are copies from Solless Sync). Bring a new version to the server with Solless Sync's `tools/publish`.
 
 ## Tests
 
@@ -42,6 +48,7 @@ Run these inside `test/`:
 - `node home.js`: "Use this PC to sync my devices" (needs Java, and port 47931 free)
 - `node both.js`: Tempest and Neptune together
 - `node library.js`: the library, with several devices; add a folder of real PDFs, and names in it, to try those too
+- `node sky.js`: the planet behind the page, own colors, stars and glass
 - `node restore.js`: going back to a backup on the server, with Neptune and Tempest
 
 `Main.java` (the window, the file chooser and the voices) is not covered by them.

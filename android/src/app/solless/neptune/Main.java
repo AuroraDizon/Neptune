@@ -321,6 +321,11 @@ public class Main extends Activity {
         @JavascriptInterface public void find(final int id) {
             pool.execute(new Runnable() { public void run() { js("netDone(" + id + "," + Find.servers(47931) + ")"); } });
         }
+        /* a newer version from the home server (Fresh.java) */
+        @JavascriptInterface public void fresh(final int id, final String at) {
+            pool.execute(new Runnable() { public void run() { js("netDone(" + id + "," + Fresh.look(Main.this, at) + ")"); } });
+        }
+        @JavascriptInterface public String freshInstall() { return Fresh.install(Main.this); }
         @JavascriptInterface public void netDrop(int id) {
             new File(getCacheDir(), "net/" + id + ".in").delete();
             new File(getCacheDir(), "net/" + id + ".out").delete();

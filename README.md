@@ -25,6 +25,6 @@ To update, replace the old `Neptune.exe`, or install the new `.apk` over the old
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Made with Claude.
+MIT, see [LICENSE](LICENSE).
 
 To build it yourself, see [BUILDING.md](BUILDING.md). The fonts and other works in Neptune are listed in [web/LICENSES.txt](web/LICENSES.txt).

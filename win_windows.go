@@ -50,20 +50,28 @@ func showInFolder(p string) {
 
 // ---- windows: Edge (or Chrome) without its toolbars, with a profile of its own
 
-func openWindow(address, profile string) error {
+// browser is Edge, or Chrome where that isn't there; "" for neither.
+func browser() string {
 	for _, base := range []string{os.Getenv("ProgramFiles(x86)"), os.Getenv("ProgramFiles"), os.Getenv("LOCALAPPDATA")} {
 		for _, rel := range []string{`Microsoft\Edge\Application\msedge.exe`, `Google\Chrome\Application\chrome.exe`} {
 			p := filepath.Join(base, rel)
 			if _, err := os.Stat(p); base == "" || err != nil {
 				continue
 			}
-			cmd := exec.Command(p, "--app="+address, "--user-data-dir="+profile, "--no-first-run", "--no-default-browser-check",
-				"--disable-sync", "--window-size=1440,920", "--disable-extensions", "--disable-default-apps", "--no-pings", "--disable-breakpad", "--disable-background-mode",
-				"--disable-features=MediaRouter,Translate,OptimizationHints,AutofillServerCommunication,msEdgeShopping,msUndersideButton,EdgeCollections,msEdgeSidebarV2")
-			if cmd.Start() == nil {
-				go cmd.Wait()
-				return nil
-			}
+			return p
+		}
+	}
+	return ""
+}
+
+func openWindow(address, profile string) error {
+	if p := browser(); p != "" {
+		cmd := exec.Command(p, "--app="+address, "--user-data-dir="+profile, "--no-first-run", "--no-default-browser-check",
+			"--disable-sync", "--window-size=1440,920", "--disable-extensions", "--disable-default-apps", "--no-pings", "--disable-breakpad", "--disable-background-mode",
+			"--disable-features=MediaRouter,Translate,OptimizationHints,AutofillServerCommunication,msEdgeShopping,msUndersideButton,EdgeCollections,msEdgeSidebarV2")
+		if cmd.Start() == nil {
+			go cmd.Wait()
+			return nil
 		}
 	}
 	return errors.New("no browser")

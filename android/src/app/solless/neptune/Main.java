@@ -13,6 +13,8 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.speech.tts.TextToSpeech;
@@ -37,6 +39,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -58,7 +61,7 @@ import java.util.Map;
  */
 public class Main extends Activity {
     static final String HOST = "appassets.androidplatform.net", TAG = "Neptune";
-    static final int PICK = 1;
+    static final int PICK = 1, SAVE = 2;
     static final String WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
     // names from Android 10's MediaStore, which is newer than the library this is compiled against
     static final String FOLDER = "relative_path", PENDING = "is_pending", NAME = "_display_name", TYPE = "mime_type";
@@ -233,6 +236,22 @@ public class Main extends Activity {
             try { publish(copyId, copyFolder, copyName, f); return true; }
             catch (Exception e) { Log.w(TAG, e); return false; }
             finally { f.delete(); }
+        }
+        /* Export: the finished file waits in the cache until a place for it is chosen */
+        @JavascriptInterface public boolean exportBegin(String name, String type) {
+            exportName = name;
+            exportType = type;
+            return start(new File(getCacheDir(), "export"));
+        }
+        @JavascriptInterface public boolean exportDone(final boolean book) {
+            if (!done()) return false;
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    if (exportType.equals("print")) { print(book); return; }
+                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(exportType).putExtra(Intent.EXTRA_TITLE, exportName), SAVE);
+                } catch (Exception e) { Log.w(TAG, e); js("neptuneExported('bad')"); }
+            } });
+            return true;
         }
         @JavascriptInterface public boolean hand(String id, String how) {
             String u = copies.getString(id, null);
@@ -431,7 +450,45 @@ public class Main extends Activity {
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); takeIntent(i); }
 
+    String exportName = "", exportType = "";
+    WebView printer; // kept until the next one: Android goes on reading it while its window is open
+
+    /* Android's own printing, which can save a PDF */
+    void print(final boolean book) throws IOException {
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        InputStream in = new FileInputStream(new File(getCacheDir(), "export"));
+        try { Shelf.pour(in, b); } finally { in.close(); }
+        final String name = exportName.replaceAll("\\.pdf$", "");
+        printer = new WebView(this); // without scripts: they're off unless asked for
+        printer.setWebViewClient(new WebViewClient() {
+            boolean once;
+            @Override public void onPageFinished(WebView v, String url) {
+                if (once) return;
+                once = true;
+                PrintAttributes.Builder a = new PrintAttributes.Builder().setMinMargins(PrintAttributes.Margins.NO_MARGINS);
+                a.setMediaSize(book ? new PrintAttributes.MediaSize("book", "5.5 x 8.5 in", 5500, 8500) : PrintAttributes.MediaSize.NA_LETTER);
+                ((PrintManager) getSystemService(PRINT_SERVICE)).print(name, v.createPrintDocumentAdapter(name), a.build());
+                js("neptuneExported('print')");
+            }
+        });
+        printer.loadDataWithBaseURL(null, b.toString("UTF-8"), "text/html", "utf-8", null);
+    }
+
+    void saveExport(final Uri to) {
+        pool.execute(new Runnable() { public void run() {
+            File f = new File(getCacheDir(), "export");
+            try { pour(f, getContentResolver().openOutputStream(to, "wt")); js("neptuneExported('saved')"); }
+            catch (Exception e) { Log.w(TAG, e); js("neptuneExported('bad')"); }
+            finally { f.delete(); }
+        } });
+    }
+
     @Override protected void onActivityResult(int req, int code, Intent data) {
+        if (req == SAVE) {
+            if (code == RESULT_OK && data != null && data.getData() != null) saveExport(data.getData());
+            else js("neptuneExported('no')");
+            return;
+        }
         if (req != PICK || chosen == null) { super.onActivityResult(req, code, data); return; }
         Uri[] out = null;
         if (code == RESULT_OK && data != null) {

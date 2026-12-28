@@ -9,6 +9,7 @@ A calm place to write a novel, on Windows and Android. Made by Solless.
 - "Time warp": whole copies of your novel that are never written over, so you can go back
 - Brings in Scrivener projects, and keeps a Word copy of each novel in your Documents
 - A planet behind the page, themes, your own colors, stars and frosted glass
+- Exports to Word, PDF, EPUB and plain text, the whole novel or some of its chapters
 - Reads your writing aloud
 - Shows PDFs and [Tempest](https://github.com/AuroraDizon/Tempest) notebooks beside the page, and a library of PDFs from a home server, sorted in folders by dragging and searched by their typed words
 

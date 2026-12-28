@@ -4,7 +4,7 @@ The pages in `web/` are shared by both apps. The Go files here are the Windows a
 
 **Windows** (needs Go and Python 3):
 
-    python3 tools/winres.py neptune.ico 1.4.1
+    python3 tools/winres.py neptune.ico 1.5.0
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o Neptune.exe .
 
 **Android** (Windows or Linux; needs a JDK, the Android build tools and platform android-35):
@@ -48,6 +48,7 @@ Run these inside `test/`:
 - `node home.js`: "Use this PC to sync my devices" (needs Java, and port 47931 free)
 - `node both.js`: Tempest and Neptune together
 - `node library.js`: the library, with several devices; add a folder of real PDFs, and names in it, to try those too
+- `node export.js`: Word, PDF, EPUB and text files, and a copy of a novel (needs `python3` with pymupdf)
 - `node sky.js`: the planet behind the page, own colors, stars and glass
 - `node restore.js`: going back to a backup on the server, with Neptune and Tempest
 

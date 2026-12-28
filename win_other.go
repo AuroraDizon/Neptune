@@ -17,4 +17,12 @@ func nameWindows()                         {}
 func bringForward()                        {}
 func showInFolder(p string)                { fmt.Println("show", p) }
 func showError(s string)                   { fmt.Fprintln(os.Stderr, s) }
-func quiet(*exec.Cmd)                      {}
+func browser() string {
+	for _, n := range []string{"chromium", "chromium-browser", "google-chrome"} {
+		if p, err := exec.LookPath(n); err == nil {
+			return p
+		}
+	}
+	return ""
+}
+func quiet(*exec.Cmd) {}

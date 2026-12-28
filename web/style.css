@@ -273,3 +273,7 @@ body:has(#reader:not([hidden])) #book{bottom:78px}
 #pdfbig .nopdf{max-width:1280px}#pdfbig .librows{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:26px}#pdfbig .libpic{width:66px;height:88px}
 
 .own{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap}.own label{display:flex;gap:8px;align-items:center;cursor:pointer}.own input{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}.own input::-webkit-color-swatch-wrapper{padding:4px}.own input::-webkit-color-swatch{border:0;border-radius:5px}
+
+/* export */
+#sync .export{max-width:640px}.export h3{margin:24px 0 8px}.export .four{grid-template-columns:repeat(4,1fr)}.export .two_{grid-template-columns:1fr 1fr;margin-top:10px}.exlist{border:1px solid var(--line);border-radius:10px;max-height:300px;overflow-y:auto;margin-top:8px;padding:4px 14px}.exlist label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.exlist label+label{border-top:1px solid var(--line)}.exlist input{width:20px;height:20px;flex:none;accent-color:var(--accent)}.export>.row{margin-top:14px}#exsay{min-height:1.5em;margin:10px 0 0}.excopy input{flex:1 1 220px;width:auto!important}
+@media(max-width:480px){.export .four{grid-template-columns:1fr 1fr}}

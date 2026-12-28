@@ -193,6 +193,8 @@ func (a *App) files_(w http.ResponseWriter, r *http.Request, p string) {
 		}
 		a.mu.Unlock()
 		send(w, name)
+	case p == "/_pdf":
+		makePDF(w, r)
 	case p == "/_voices":
 		a.voices.serve(w, r)
 	case p == "/_update":

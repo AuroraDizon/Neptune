@@ -15,7 +15,7 @@ The pages in `web/` are shared by both apps. The Go files here are the Windows a
 
 For `build.sh`, put your own `key.jks` and `key.pass` in `android/`, or let the first build make them. Keep them safe and private: every update needs the same key.
 
-`sync.js`, `words.js`, `notebooks.js`, `paper.js`, `draw.js` and `library.js` in `web/vendor/` are copies of the ones in [Solless Sync](https://github.com/AuroraDizon/SollessSync)'s `js/`.
+`sync.js`, `words.js`, `notebooks.js`, `paper.js`, `draw.js` and `library.js` in `web/vendor/` are copies of the ones in Solless Sync's `js/` (not public yet).
 
 `synchome/` (the server behind "Use this PC to sync my devices") is a copy too. Change these in Solless Sync first, then copy them here.
 

@@ -1,7 +1,7 @@
 package main
 
 // The page may not ask an address on the home network by itself, so its requests to the home
-// server (Solless Sync) go through here. What they carry is already locked.
+// server (Gravity) go through here. What they carry is already locked.
 
 import (
 	"bytes"

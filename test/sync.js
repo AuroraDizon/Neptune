@@ -1,4 +1,4 @@
-// Two or three Neptunes and the real Solless Sync server
+// Two or three Neptunes and the real Gravity server
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
 let bad=0;const is=(n,a,b)=>{const g=JSON.stringify(a)===JSON.stringify(b);if(!g)bad++;console.log(g?'ok  ':'FAIL',n,g?'':JSON.stringify(a)+' wanted '+JSON.stringify(b))};
 const O=path.resolve('o/s'),kids=[],wait=ms=>new Promise(r=>setTimeout(r,ms));fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O,{recursive:true});

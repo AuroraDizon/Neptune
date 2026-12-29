@@ -9,7 +9,7 @@ function Exporting(api) { // api: {novel(), settings(), esc, toast, duplicate(na
   const bare = t => t.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, c) => String.fromCodePoint(+c));
   const runs = h => { const on = {}; let out = ''; for (const [, tag, text] of h.matchAll(/<(\/?[bius])>|([^<]+)/g)) if (tag) on[tag.replace('/', '')] = tag[0] !== '/'; else { const l = ['b', 'i', 's', 'u'].filter(k => on[k]); out += l.map(k => `<${k}>`).join('') + x(text.replace(/&#(\d+);/g, (_, c) => String.fromCodePoint(+c))) + l.reverse().map(k => `</${k}>`).join(''); } return out; };
   const para = t => { const k = /^<([ch])>/.exec(t)?.[1], r = runs(k ? t.slice(3) : t); return k === 'h' ? `<h2>${r}</h2>` : `<p${k === 'c' ? ' class="c"' : ''}>${r || '<br/>'}</p>`; };
-  const chapters = () => { const N = api.novel(); return N.chapters.filter(c => !off.has(c.id)).map(c => ({ id: c.id, name: c.name, scenes: c.scenes.map(id => N.scenes[id].text).filter(s => s.length) })).filter(c => c.scenes.length); };
+  const chapters = () => { const N = api.novel(); return N.chapters.filter(c => !off.has(c.id)).map(c => ({ id: c.id, name: c.name, scenes: c.scenes.filter(id => !N.scenes[id].skip).map(id => N.scenes[id].text).filter(s => s.length) })).filter(c => c.scenes.length); };
   const inside = c => `<h1>${x(c.name)}</h1>` + c.scenes.map(s => s.map(para).join('\n')).join('\n<p class="brk">* * *</p>\n');
 
   function text(title, author, cs) { const nl = Droid ? '\n' : '\r\n'; return new Blob([[title + (author ? nl + author : ''), ...cs.map(c => c.name + nl + nl + c.scenes.map(s => s.map(bare).join(nl + nl)).join(nl + nl + '* * *' + nl + nl))].join(nl + nl + nl) + nl], { type: 'text/plain' }); }

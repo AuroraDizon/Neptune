@@ -13,7 +13,9 @@ A calm place to write a novel, on Windows and Android. Made by Solless.
 - Reads your writing aloud
 - Shows PDFs and [Tempest](https://github.com/AuroraDizon/Tempest) notebooks beside the page, and a library of PDFs from a home server, sorted in folders by dragging and searched by their typed words
 
-Everything stays on your own devices. If you want the same novels on several of them, one Windows PC at home can sync them: turn on "Use this PC to sync my devices" there, and the others find it on your home network. Solless Sync, a small server program for Linux that does the same, isn't public yet. Either way, that computer passes along locked data.
+Everything stays on your own devices. If you want the same novels on several of them, one Windows PC at home can sync them: turn on "Use this PC to sync my devices" there, and the others find it on your home network. [Gravity](https://github.com/AuroraDizon/SollessSync), a small server program for Linux, does the same. Either way, that computer passes along locked data.
+
+Two people can write in the same novel at the same time, and see each other's words as they are typed: open Together in the Novel tools, make an invitation and send it. The other one only pastes it. Notes, people, places and ideas stay each writer's own.
 
 ## Get it
 

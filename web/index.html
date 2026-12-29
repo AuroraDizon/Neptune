@@ -16,7 +16,15 @@
 <button id="moon" aria-expanded="false" aria-controls="tools" aria-label="Open the novel tools"><img src="logo.webp" alt=""><span>Novel tools</span></button>
 <div id="corner"><span id="saved" role="status">Saved</span><button id="reading" class="quiet">Read</button><button id="readme" class="quiet">Read to me</button><button id="full" class="quiet">Just write</button></div>
 
+<div id="nav" role="toolbar" aria-label="Moving around"></div>
 <div id="bar" role="toolbar" aria-label="Writing"></div>
+<aside id="binder" aria-label="Chapters and scenes">
+  <header id="bhead"></header>
+  <input type="search" id="bfind" placeholder="Find in the whole novel" aria-label="Find in the whole novel">
+  <div id="blist"></div>
+  <footer id="bfoot"></footer>
+</aside>
+<div id="bsize" role="separator" aria-orientation="vertical" aria-label="Width of the scene list" tabindex="0"></div>
 
 <aside id="tools" aria-label="Novel tools" hidden>
   <div id="which"><button id="sect" aria-expanded="false" aria-controls="tabs"></button><nav id="tabs" hidden></nav></div>
@@ -27,9 +35,13 @@
 <main id="desk" class="desk">
   <div id="oldbar" hidden></div>
   <article id="sheet" class="sheet">
+    <div id="above"></div>
     <p id="where"></p>
+    <button id="mate" hidden></button>
     <h1 id="sname" contenteditable="true" role="textbox" aria-label="Scene name" spellcheck="false"></h1>
     <div id="page" class="page" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Scene text" data-empty="Begin anywhere."></div>
+    <div id="marker" aria-hidden="true" hidden><span></span></div>
+    <div id="below"></div>
     <button id="next" class="quiet"></button>
   </article>
 </main>
@@ -41,6 +53,7 @@
 </section>
 
 <section id="board" hidden aria-label="Scene cards"></section>
+<section id="outline" hidden aria-label="Outline"></section>
 <section id="flow" hidden aria-label="Currents"></section>
 <section id="scrapbig" hidden aria-label="Scrap paper"></section>
 <section id="pdfbig" hidden aria-label="PDF"></section>
@@ -50,6 +63,8 @@
 <div id="reader" role="toolbar" aria-label="Read to me" hidden></div>
 <button id="cloud" hidden aria-label="Syncing is waiting. Open Devices.">Not synced yet</button>
 <section id="welcome" hidden aria-label="Welcome"></section>
+<div id="finder" role="search" aria-label="Find and replace" hidden></div>
+<div id="menu" role="menu" hidden></div>
 <div id="toast" role="status" hidden></div>
 
 <script src="keep.js"></script>
@@ -60,18 +75,23 @@
 <script src="export.js"></script>
 <script src="vendor/words.js"></script>
 <script src="vendor/sync.js"></script>
+<script src="vendor/invite.js"></script>
 <script src="vendor/paper.js"></script>
 <script src="vendor/draw.js"></script>
 <script src="vendor/notebooks.js"></script>
 <script src="vendor/library.js"></script>
 <script src="vendor/update.js"></script>
 <script src="syncing.js"></script>
+<script src="together.js"></script>
 <script src="read.js"></script>
 <script src="readmode.js"></script>
 <script src="pdfview.js"></script>
 <script src="scrap.js"></script>
 <script src="currents.js"></script>
 <script src="timewarp.js"></script>
+<script src="binder.js"></script>
+<script src="outline.js"></script>
+<script src="finder.js"></script>
 <script src="scrivener.js"></script>
 <script src="planet.js"></script>
 <script src="app.js"></script>

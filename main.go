@@ -15,7 +15,7 @@ import (
 	"neptune/synchome"
 )
 
-const appVersion = "1.5.0"
+const appVersion = "1.7.0"
 
 const firstPort = 47941
 

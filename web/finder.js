@@ -1,0 +1,43 @@
+// Find and replace, in this scene or the whole novel.
+// pattern: straight and curly quotes are the same, and so are the two kinds of space
+function pattern(what, { same, whole }) { if (!what) return null; const p = what.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&').replace(/['‘’]/g, "['‘’]").replace(/["“”]/g, '["“”]').replace(/[ \u00a0]/g, '[ \u00a0]'); return new RegExp(whole ? `(?<![\\p{L}\\p{N}])${p}(?![\\p{L}\\p{N}])` : p, same ? 'gu' : 'giu'); }
+// swapIn(paragraph as it's stored, pattern, new words) -> [paragraph, how many]; bold and the rest stay as they were
+function swapIn(h, re, to) {
+  const units = [...h.matchAll(/<[^>]+>|&#(\d+);|[^]/g)].map(m => m[0].length > 1 && m[0][0] === '<' ? { tag: m[0] } : { c: m[1] ? String.fromCharCode(m[1]) : m[0], h: m[0] }), chars = units.filter(u => !u.tag), text = chars.map(u => u.c).join('');
+  const put = to.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); let n = 0; for (const m of text.matchAll(re)) { if (!m[0]) continue; n++; for (let i = m.index; i < m.index + m[0].length; i++) chars[i].h = i === m.index ? put : ''; }
+  if (!n) return [h, 0]; let out = units.map(u => u.tag || u.h).join(''), was; do { was = out; out = out.replace(/<([bius])><\/\1>/g, ''); } while (out !== was); return [out, n]; }
+
+function Finder(api) { // api: {S(), order, plain, esc, num, toast, open, act(), idOf(el), viewing(), setText(id, text), version(s, label, text, id), save, drawn()}
+  const el = document.getElementById('finder'), $ = s => el.querySelector(s), J = JSON.stringify; let how = { same: false, whole: false, all: false }, found = [], at = -1, full = false;
+  const re = () => pattern($('#fwhat').value, how);
+  function build() { el.innerHTML = `<div class="frow"><input type="text" id="fwhat" aria-label="Find" placeholder="Find" autocomplete="off" spellcheck="false"><button data-f="prev" aria-label="The one before" title="The one before (Shift+Enter)">‹</button><button data-f="next" aria-label="The next one" title="The next one (Enter)">›</button><button data-f="shut" aria-label="Close" title="Close (Escape)">×</button></div>
+    <div class="frow" id="fwith"><input type="text" id="fto" aria-label="Replace with" placeholder="Replace with" autocomplete="off" spellcheck="false"><button class="edge" data-f="one">Replace</button><button class="edge" data-f="every">All</button></div>
+    <div class="frow fset"><label><input type="checkbox" data-how="all">Whole novel</label><label><input type="checkbox" data-how="same">Match capitals</label><label><input type="checkbox" data-how="whole">Whole words</label></div><p id="fsay" role="status"></p>`; for (const c of el.querySelectorAll('[data-how]')) c.checked = how[c.dataset.how]; }
+  // where it stands on the page
+  function look() { found = []; const r = re(), pg = api.act(); if (r) for (const p of pg.children) { const w = document.createTreeWalker(p, 4), l = []; let n, t = ''; while ((n = w.nextNode())) { l.push([n, t.length]); t += n.data; }
+      const spot = (i, end) => { for (let k = l.length - 1; k >= 0; k--) if (end ? l[k][1] < i : l[k][1] <= i) return [l[k][0], i - l[k][1]]; return [l[0][0], 0]; };
+      for (const m of t.matchAll(r)) if (m[0]) { const g = new Range(); g.setStart(...spot(m.index)); g.setEnd(...spot(m.index + m[0].length, true)); found.push(g); } }
+    at = Math.min(at, found.length - 1); paint(); }
+  function paint() { if (!window.CSS?.highlights) return; if (el.hidden) { CSS.highlights.delete('found'); CSS.highlights.delete('foundnow'); return; } CSS.highlights.set('found', new Highlight(...found.filter((_, i) => i !== at))); CSS.highlights.set('foundnow', new Highlight(...(found[at] ? [found[at]] : []))); }
+  const total = () => { const r = re(); if (!r) return 0; let n = 0; for (const id of api.order()) for (const p of api.S().scenes[id].text) for (const m of api.plain(p).matchAll(r)) if (m[0]) n++; return n; };
+  function say() { const n = how.all ? total() : found.length; $('#fsay').textContent = !$('#fwhat').value ? '' : !n ? 'Not found' : `${api.num(n)} ${how.all ? 'in the novel' : 'in this scene'}${at >= 0 ? `. This is ${at + 1} of ${found.length}${how.all ? ' in this scene' : ''}` : ''}`; for (const b of el.querySelectorAll('[data-f=one],[data-f=every]')) b.disabled = !n || !!api.viewing(); }
+  function see() { paint(); const r = found[at]; if (!r) return; const d = r.startContainer.parentElement.closest('.desk'), b = r.getBoundingClientRect(), v = d.getBoundingClientRect(); if (b.top < v.top + 70 || b.bottom > v.bottom - 90) d.scrollTop += b.top - v.top - v.height * .4; }
+  // from where the cursor is, the first time
+  function next(d) { look(); if (!re()) return $('#fwhat').focus(); const i = at < 0 ? (d > 0 ? from() : from() - 1) : at + d;
+    if (found[i]) at = i; else if (how.all && !api.viewing()) { const l = api.order(), k = l.indexOf(api.S().cur), r = re(); for (let j = 1; j <= l.length; j++) { const id = l[(k + d * j + l.length * 2) % l.length]; if (api.S().scenes[id].text.some(p => { r.lastIndex = 0; return r.test(api.plain(p)); })) { if (id !== api.S().cur) api.open(id); at = -1; look(); at = d > 0 ? 0 : found.length - 1; break; } } } else at = !found.length ? -1 : d > 0 ? 0 : found.length - 1;
+    see(); say(); }
+  const from = () => { const s = getSelection(), pg = api.act(); if (!s.rangeCount || !pg.contains(s.anchorNode)) return 0; const i = found.findIndex(g => g.compareBoundaryPoints(Range.START_TO_START, s.getRangeAt(0)) >= 0); return i < 0 ? found.length : i; };
+  function one() { if (at < 0 || !found[at]) return next(1); const pg = api.act(), to = $('#fto').value, s = getSelection(); pg.focus({ preventScroll: true }); s.removeAllRanges(); s.addRange(found[at]); to ? document.execCommand('insertText', false, to) : document.execCommand('delete'); $('#fto').focus({ preventScroll: true }); const i = at; look(); at = i < found.length ? i : -1; if (at < 0) next(1); else { see(); say(); } }
+  function every() { const r = re(); if (!r || api.viewing()) return; const to = $('#fto').value, did = []; let n = 0;
+    for (const id of how.all ? api.order() : [api.idOf(api.act())]) { const s = api.S().scenes[id]; if (s.lost) continue; let k = 0; const text = s.text.map(p => { const [h, c] = swapIn(p, r, to); k += c; return h; }); if (!k) continue; const was = [...s.text]; api.version(s, 'Before replacing', was, id); api.setText(id, text); n += k; did.push([id, was, J(text)]); }
+    const N = api.S(); api.save(); api.drawn(); at = -1; look(); say(); if (!n) return api.toast('Not found');
+    api.toast(`${api.num(n)} replaced${did.length > 1 ? ` in ${api.num(did.length)} scenes` : ''}`, () => { if (api.S() !== N) return; let left = 0; for (const [id, was, now] of did) if (N.scenes[id] && J(N.scenes[id].text) === now) api.setText(id, was); else left++; api.save(); api.drawn(); look(); say(); if (left) api.toast('Scenes you changed since then were left alone. Their earlier text is in Versions.'); }); }
+  function open(replace) { if (!el.firstChild) build(); el.hidden = false; full = replace || full; const s = String(getSelection()).trim(), pg = api.act(); if (s && s.length < 80 && !/\n/.test(s) && pg.contains(getSelection().anchorNode)) $('#fwhat').value = s; at = -1; look(); say(); const f = $(replace && $('#fwhat').value ? '#fto' : '#fwhat'); f.focus(); f.select(); }
+  function shut() { if (el.hidden) return; el.hidden = true; const g = found[at], pg = api.act(); paint(); if (!api.viewing()) { pg.focus({ preventScroll: true }); if (g && pg.contains(g.startContainer)) { getSelection().removeAllRanges(); getSelection().addRange(g); } } at = -1; }
+  let t; const soon = () => { if (el.hidden) return; clearTimeout(t); t = setTimeout(() => { if (!el.hidden) { look(); say(); } }, 250); };
+  el.addEventListener('input', e => { if (e.target.id === 'fwhat') { at = -1; look(); say(); } else if (e.target.dataset.how) { how[e.target.dataset.how] = e.target.checked; at = -1; look(); say(); } });
+  el.addEventListener('click', e => { const k = e.target.closest('[data-f]')?.dataset.f; if (k === 'next') next(1); else if (k === 'prev') next(-1); else if (k === 'shut') shut(); else if (k === 'one') one(); else if (k === 'every') every(); });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); } else if (e.key === 'Enter' && e.target.id === 'fwhat') { e.preventDefault(); next(e.shiftKey ? -1 : 1); } else if (e.key === 'Enter' && e.target.id === 'fto') { e.preventDefault(); one(); } });
+  return { open, shut, soon, get on() { return !el.hidden; } };
+}
+if (typeof module !== 'undefined') module.exports = { pattern, swapIn };

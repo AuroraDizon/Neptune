@@ -27,11 +27,11 @@ function TimeWarp(api) { // api: {S(), draft(), doc(), key(), words(), settings(
   let lastJoin = 0; const joining = () => { if (Date.now() - lastJoin < 5 * 6e4) return; lastJoin = Date.now(); snap('j').catch(() => {}); };
   // a file may come from anywhere: only what a novel can hold gets in
   function clean(j) { if (j?.neptune !== 1 || !Array.isArray(j.novel?.chapters)) throw Error('not a snapshot'); const str = v => String(v ?? ''), para = p => str(p).replace(/<(?!\/?[bius]>)/g, (m, i) => i === 0 && /^<[ch]>/.test(p) ? m : '&#60;'), text = t => Array.isArray(t) ? t.map(para) : [], n = j.novel, id = v => { if (!okId(v)) throw Error('not a snapshot'); return v; }, arr = v => Array.isArray(v) ? v : [];
-    const scenes = {}; for (const [k, s] of Object.entries(j.scenes || {})) if (s) scenes[id(k)] = { name: str(s.name), card: str(s.card), note: str(s.note), text: text(s.text) };
+    const scenes = {}; for (const [k, s] of Object.entries(j.scenes || {})) if (s) scenes[id(k)] = { name: str(s.name), card: str(s.card), note: str(s.note), text: text(s.text), ...meta(s) };
     // a scene that couldn't be read when the snapshot was made keeps its place
     for (const k of [...n.chapters.flatMap(c => arr(c.scenes)), ...arr(n.deep).map(d => d.scene).filter(Boolean)]) scenes[id(k)] ||= { missing: true };
     const chapters = n.chapters.map(c => ({ id: id(c.id), name: str(c.name), scenes: arr(c.scenes) })), named = l => arr(l).map(p => ({ id: id(p.id), name: str(p.name), text: str(p.text) })); if (!chapters.some(c => c.scenes.length)) throw Error('not a snapshot');
-    return { id: id(n.id), title: str(n.title) || 'Untitled novel', chapters, scenes, people: named(n.people), places: named(n.places), deep: arr(n.deep).map(d => ({ id: id(d.id), at: +d.at || 0, kind: str(d.kind), from: str(d.from), text: text(d.text), ...(d.scene ? { scene: d.scene } : {}) })),
+    return { id: id(n.id), title: str(n.title) || 'Untitled novel', ...novelMeta(n), chapters, scenes, people: named(n.people), places: named(n.places), deep: arr(n.deep).map(d => ({ id: id(d.id), at: +d.at || 0, kind: str(d.kind), from: str(d.from), text: text(d.text), ...(d.scene ? { scene: d.scene } : {}) })),
       currents: arr(n.currents).map(c => ({ id: id(c.id), name: str(c.name), color: /^#[0-9a-f]{3,8}$/i.test(c.color) ? c.color : '#6db4f2', at: Object.fromEntries(Object.entries(c.at || {}).filter(([k]) => scenes[k]).map(([k, v]) => [k, str(v)])) })),
       scrap: arr(j.scrap).filter(s => okId(s?.id)).map(s => ({ ...s, text: str(s.text), strokes: arr(s.strokes) })) }; }
   const read = async (id, name) => clean(JSON.parse(await unpack(await Keep.warpFile(id, name))));

@@ -15,7 +15,7 @@ The pages in `web/` are shared by both apps. The Go files here are the Windows a
 
 For `build.sh`, put your own `key.jks` and `key.pass` in `android/`, or let the first build make them. Keep them safe and private: every update needs the same key.
 
-`sync.js`, `invite.js`, `words.js`, `notebooks.js`, `paper.js`, `draw.js` and `library.js` in `web/vendor/` are copies of the ones in [Gravity](https://github.com/AuroraDizon/SollessSync)'s `js/`.
+`sync.js`, `invite.js`, `words.js`, `notebooks.js`, `paper.js`, `draw.js` and `library.js` in `web/vendor/` are copies of the ones in [Gravity](https://github.com/AuroraDizon/Gravity)'s `js/`.
 
 `synchome/` (the server behind "Use this PC to sync my devices") is a copy too. Change these in Gravity first, then copy them here.
 
@@ -27,7 +27,7 @@ The app asks the home server it syncs with, and GitHub unless that's turned off,
 
 ## Tests
 
-They need Node.js with Playwright. Some also need Java, or Gravity and Tempest built in folders beside this one:
+They need Node.js with Playwright. Some also need Java, or Gravity (in a folder still named `SollessSync`) and Tempest built in folders beside this one:
 
     go build -o neptune .
     (cd ../SollessSync && go build -o solless-sync .)

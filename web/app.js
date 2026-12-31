@@ -1,7 +1,7 @@
 {
 const $ = s => document.querySelector(s), root = document.documentElement, body = document.body;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const VERSION = '1.8.0', HOUR = 36e5;
+const VERSION = '1.8.1', HOUR = 36e5;
 const NOVEL = BOOK; let n = 0; const uid = () => 's' + Date.now().toString(36) + (n++ % 36).toString(36) + [...crypto.getRandomValues(new Uint8Array(6))].map(x => (x % 36).toString(36)).join('');
 
 // ---------- the novel ----------

@@ -2,7 +2,7 @@
 
 <img src="docs/neptune-page.webp" width="800" alt="A page of a novel on frosted glass, with the blue curve of Neptune behind it">
 
-A calm place to write a novel, on Windows and Android. Made by Solless.
+A calm place to write a novel, on Windows and Android. Made by Nox Requiem.
 
 - A quiet page, with chapters and scenes, notes, people and places
 - A daily writing goal, with northern lights when you reach it

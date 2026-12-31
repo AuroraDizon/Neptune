@@ -34,11 +34,11 @@ function rtf(bytes) {
 }
 
 // unzip(bytes) -> Map(path -> bytes)
-async function unzip(b) {
+async function unzip(b, want = /\.(scrivx|rtf|txt)$/i) {
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength), files = new Map(); let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw Error('zip');
   let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
   for (let k = 0; k < n; k++) { const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), a = v.getUint16(p + 28, true), x = v.getUint16(p + 30, true), c = v.getUint16(p + 32, true), at = v.getUint32(p + 42, true), name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + a)); p += 46 + a + x + c;
-    if (!/\.(scrivx|rtf|txt)$/i.test(name) || /__MACOSX/.test(name)) continue; const s = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = b.subarray(s, s + size);
+    if (!want.test(name) || /__MACOSX/.test(name)) continue; const s = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = b.subarray(s, s + size);
     files.set(name.replace(/\\/g, '/'), how ? new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : raw); }
   return files;
 }

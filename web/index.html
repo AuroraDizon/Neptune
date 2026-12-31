@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Neptune</title>
+<title>Neptunia</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -14,7 +14,7 @@
 <canvas id="aurora" width="420" height="150" aria-hidden="true"></canvas>
 
 <button id="moon" aria-expanded="false" aria-controls="tools" aria-label="Open the novel tools"><img src="logo.webp" alt=""><span>Novel tools</span></button>
-<div id="corner"><span id="saved" role="status">Saved</span><button id="reading" class="quiet">Read</button><button id="readme" class="quiet">Read to me</button><button id="full" class="quiet">Just write</button></div>
+<div id="corner"><span id="saved" role="status">Saved</span><button id="reading" class="quiet">Read</button><button id="readme" class="quiet">Read to me</button><button id="full" class="quiet">Just write</button><button id="newver" class="quiet" title="Look for a new version">Check for updates</button><button id="bug" class="quiet">Report a bug</button></div>
 
 <div id="nav" role="toolbar" aria-label="Moving around"></div>
 <div id="bar" role="toolbar" aria-label="Writing"></div>
@@ -22,6 +22,7 @@
   <header id="bhead"></header>
   <input type="search" id="bfind" placeholder="Find in the whole novel" aria-label="Find in the whole novel">
   <div id="blist"></div>
+  <div id="five" aria-label="Words in this scene, last five days"></div>
   <footer id="bfoot"></footer>
 </aside>
 <div id="bsize" role="separator" aria-orientation="vertical" aria-label="Width of the scene list" tabindex="0"></div>
@@ -54,6 +55,7 @@
 
 <section id="board" hidden aria-label="Scene cards"></section>
 <section id="outline" hidden aria-label="Outline"></section>
+<section id="diary" hidden aria-label="Words by day"></section>
 <section id="flow" hidden aria-label="Currents"></section>
 <section id="scrapbig" hidden aria-label="Scrap paper"></section>
 <section id="pdfbig" hidden aria-label="PDF"></section>
@@ -91,6 +93,8 @@
 <script src="timewarp.js"></script>
 <script src="binder.js"></script>
 <script src="outline.js"></script>
+<script src="diary.js"></script>
+<script src="backup.js"></script>
 <script src="finder.js"></script>
 <script src="scrivener.js"></script>
 <script src="planet.js"></script>

@@ -302,6 +302,36 @@ public class Main extends Activity {
             }
         }
 
+        /* a backup (web/backup.js), put down in pieces before, into Documents/Neptunia backups: a new file each time */
+        @JavascriptInterface public boolean backup(String name) {
+            File f = new File(getCacheDir(), "net/999999999.out");
+            Uri u = null;
+            try {
+                ContentValues v = new ContentValues();
+                v.put(NAME, Shelf.fileName(name, "Neptunia backup") + ".zip");
+                v.put(TYPE, "application/zip");
+                v.put(FOLDER, "Documents/Neptunia backups/");
+                v.put(PENDING, 1);
+                u = getContentResolver().insert(MediaStore.Files.getContentUri("external_primary"), v);
+                if (u == null) return false;
+                pour(f, getContentResolver().openOutputStream(u, "w"));
+                v = new ContentValues();
+                v.put(PENDING, 0);
+                getContentResolver().update(u, v, null, null);
+                return true;
+            } catch (Exception e) {
+                Log.w(TAG, e);
+                if (u != null) try { getContentResolver().delete(u, null, null); } catch (Exception ignored) { } // only the half one made just now
+                return false;
+            } finally { f.delete(); }
+        }
+
+        /* a page on the web, in the browser */
+        @JavascriptInterface public void web(String url) {
+            if (!url.startsWith("https://github.com/")) return;
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { Log.w(TAG, e); }
+        }
+
         /* the voices on this device that need no internet: what they read goes nowhere */
         @JavascriptInterface public String voices() {
             JSONArray a = new JSONArray();

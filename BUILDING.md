@@ -4,7 +4,7 @@ The pages in `web/` are shared by both apps. The Go files here are the Windows a
 
 **Windows** (needs Go and Python 3):
 
-    python3 tools/winres.py neptune.ico 1.7.0
+    python3 tools/winres.py neptune.ico 1.8.0
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o Neptune.exe .
 
 **Android** (Windows or Linux; needs a JDK, the Android build tools and platform android-35):

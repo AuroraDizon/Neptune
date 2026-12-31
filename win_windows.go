@@ -67,8 +67,8 @@ func browser() string {
 func openWindow(address, profile string) error {
 	if p := browser(); p != "" {
 		cmd := exec.Command(p, "--app="+address, "--user-data-dir="+profile, "--no-first-run", "--no-default-browser-check",
-			"--disable-sync", "--window-size=1440,920", "--disable-extensions", "--disable-default-apps", "--no-pings", "--disable-breakpad", "--disable-background-mode",
-			"--disable-features=MediaRouter,Translate,OptimizationHints,AutofillServerCommunication,msEdgeShopping,msUndersideButton,EdgeCollections,msEdgeSidebarV2")
+			"--disable-sync", "--window-size=1440,920", "--disable-extensions", "--disable-default-apps", "--no-pings", "--disable-breakpad", "--disable-component-update", "--disable-background-networking", "--disable-domain-reliability", "--disable-component-extensions-with-background-pages", "--disable-background-mode",
+			"--disable-features=SpareRendererForSitePerProcess,MediaRouter,Translate,OptimizationHints,AutofillServerCommunication,msEdgeShopping,msUndersideButton,EdgeCollections,msEdgeSidebarV2")
 		if cmd.Start() == nil {
 			go cmd.Wait()
 			return nil
@@ -84,7 +84,7 @@ func quiet(c *exec.Cmd) {
 
 func showError(msg string) {
 	m, _ := windows.UTF16PtrFromString(msg)
-	t, _ := windows.UTF16PtrFromString("Neptune")
+	t, _ := windows.UTF16PtrFromString("Neptunia")
 	windows.MessageBox(0, m, t, windows.MB_ICONERROR)
 }
 
@@ -109,7 +109,7 @@ func eachWindow(fn func(hwnd uintptr, title string)) {
 			return
 		}
 		n, _, _ := pGetWindowText.Call(h, uintptr(unsafe.Pointer(&b[0])), 512)
-		if t := windows.UTF16ToString(b[:n]); t == "Neptune" {
+		if t := windows.UTF16ToString(b[:n]); t == "Neptunia" || t == "Neptune" { // its name before 1.8
 			fn(h, t)
 		}
 	}
@@ -184,7 +184,7 @@ func tag(h uintptr, exe string) bool {
 		runtime.KeepAlive(p)
 	}
 	set(2, `"`+exe+`"`) // the name, command and icon first: Windows reads them when the ID changes
-	set(4, "Neptune")
+	set(4, "Neptunia")
 	set(3, exe+",0")
 	set(5, "Neptune.Desktop")
 	return true

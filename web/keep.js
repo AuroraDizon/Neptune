@@ -23,6 +23,11 @@ const Keep = {
   warps: async () => { const r = await fetch(D + 'warp/', { cache: 'no-store' }); if (!r.ok) throw Error('unreadable'); return r.json(); },
   async warp(id, name, b, copy) { const p = `warp/${id}/${name}`; if (Droid) { await Keep.blob(p, b); return !copy || Droid.warpCopy(p, copy); } const r = await fetch(D + p, { method: 'PUT', body: b, headers: { 'X-Copy': encodeURIComponent(copy) } }); if (!r.ok) throw Error((await r.text()).trim()); return r.headers.get('X-Copied') === 'yes'; },
   async warpFile(id, name) { const b = await Keep.file(`warp/${id}/${name}`); if (!b) throw Error('missing'); return b; },
+  // a backup (backup.js): a file of its own in an ordinary folder, never written over
+  async backup(name, b) { if (Droid) return alone(async () => { const p = '_net/999999999'; if (!Droid.backup || !Droid.begin(p)) throw Error('full'); await pieces(b, s => Droid.more(s)); if (!Droid.done() || !Droid.backup(name)) throw Error('the file could not be written'); return name; });
+    return (await ask('PUT', '/_backup?name=' + encodeURIComponent(name), b)).text(); },
+  backups: async () => (await ask('GET', '/_backup')).json(),
+  backupDo: (what, folder = '') => ask('POST', `/_backup?do=${what}&folder=${encodeURIComponent(folder)}`),
   unwarp: (id, name) => Keep.bin(`warp/${id}/${name}`),
   async drop(id) { if (Droid) Droid.drop(id); else await ask('DELETE', D + id); },
   // the ordinary files: on Windows a Word copy and a text file for each scene, on Android the Word copy

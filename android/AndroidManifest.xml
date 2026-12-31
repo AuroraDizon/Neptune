@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="app.solless.neptune" android:versionCode="10" android:versionName="1.7.0">
+    package="app.solless.neptune" android:versionCode="11" android:versionName="1.8.0">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
     <!-- Only for syncing with a home server, if one is set up. What is sent is locked by the app itself, so the server needs no https. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Read to me uses the voices that are on the device -->
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
-    <application android:label="Neptune" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
+    <application android:label="Neptunia" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
         android:theme="@android:style/Theme.Material.NoActionBar" android:hardwareAccelerated="true" android:largeHeap="true"
         android:resizeableActivity="true" android:usesCleartextTraffic="true">
         <activity android:name=".Main" android:exported="true" android:launchMode="singleTask"

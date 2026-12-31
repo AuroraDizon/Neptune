@@ -227,7 +227,7 @@ func download(url string) (io.ReadCloser, error) {
 // installVoice: Piper first (once), then the voice
 func (h *Voices) installVoice(v *voiceInfo) error {
 	if err := os.MkdirAll(h.voiceDir(), 0o755); err != nil {
-		return errors.New("Neptune can't write in its data folder")
+		return errors.New("Neptunia can't write in its data folder")
 	}
 	if !fileExists(h.piperExe()) {
 		if err := h.installPiper(); err != nil {
@@ -273,7 +273,7 @@ func (h *Voices) installVoice(v *voiceInfo) error {
 		f, err := os.Create(filepath.Join(tmp, name))
 		if err != nil {
 			os.RemoveAll(tmp)
-			return errors.New("Neptune can't write in its data folder")
+			return errors.New("Neptunia can't write in its data folder")
 		}
 		_, err = io.Copy(f, tr)
 		f.Close()
@@ -372,7 +372,7 @@ func (h *Voices) installPiper() error {
 			err = put(zf.Name, 0o755, rc)
 			rc.Close()
 			if err != nil {
-				return errors.New("Neptune can't write in its data folder")
+				return errors.New("Neptunia can't write in its data folder")
 			}
 		}
 	} else {
@@ -393,7 +393,7 @@ func (h *Voices) installPiper() error {
 			switch hd.Typeflag {
 			case tar.TypeReg:
 				if err := put(hd.Name, os.FileMode(hd.Mode)&0o755, tr); err != nil {
-					return errors.New("Neptune can't write in its data folder")
+					return errors.New("Neptunia can't write in its data folder")
 				}
 			case tar.TypeSymlink:
 				links = append(links, [2]string{hd.Name, hd.Linkname})
@@ -410,7 +410,7 @@ func (h *Voices) installPiper() error {
 	dst := filepath.Join(h.voiceDir(), "piper")
 	os.RemoveAll(dst)
 	if err := os.Rename(tmp, dst); err != nil {
-		return errors.New("Neptune can't write in its data folder")
+		return errors.New("Neptunia can't write in its data folder")
 	}
 	if !fileExists(h.piperExe()) {
 		return errors.New("Piper wasn't in the download")

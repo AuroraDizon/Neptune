@@ -15,7 +15,7 @@ import (
 	"neptune/synchome"
 )
 
-const appVersion = "1.8.2"
+const appVersion = "1.8.3"
 
 const firstPort = 47941
 
@@ -37,7 +37,7 @@ func main() {
 	if own {
 		c, err := os.UserConfigDir()
 		if err != nil {
-			stopWith("Neptunia couldn't find where Windows keeps settings. " + err.Error())
+			stopWith("Neptuna couldn't find where Windows keeps settings. " + err.Error())
 		}
 		*dir = filepath.Join(c, "Neptune")
 	}
@@ -45,7 +45,7 @@ func main() {
 		*docs = documents()
 	}
 	if err := os.MkdirAll(*dir, 0o700); err != nil {
-		stopWith("Neptunia couldn't make the folder for its novels. " + err.Error())
+		stopWith("Neptuna couldn't make the folder for its novels. " + err.Error())
 	}
 	profile := filepath.Join(*dir, "window")
 	if c, err := os.UserCacheDir(); err == nil && own {
@@ -95,7 +95,7 @@ func main() {
 		}
 	}
 	if ln == nil {
-		stopWith("Neptunia couldn't start. " + err.Error())
+		stopWith("Neptuna couldn't start. " + err.Error())
 	}
 	b, _ := json.Marshal(session{a.port, a.token})
 	os.WriteFile(sesFile, b, 0o600)
@@ -109,7 +109,7 @@ func main() {
 		}
 		ln, e := again(a.port) // the new one didn't start: carry on
 		if e != nil {
-			stopWith("Neptunia couldn't go on after an update. Open it again.")
+			stopWith("Neptuna couldn't go on after an update. Open it again.")
 		}
 		srv = &http.Server{Handler: a}
 		go srv.Serve(ln)
@@ -129,7 +129,7 @@ func main() {
 		// its window finds this one by itself
 	} else if err := openWindow(url, profile); err != nil {
 		os.Remove(sesFile)
-		stopWith("Neptunia couldn't open its window. It needs Microsoft Edge (part of Windows) or Google Chrome.")
+		stopWith("Neptuna couldn't open its window. It needs Microsoft Edge (part of Windows) or Google Chrome.")
 	}
 	nameWindows()
 	// when the last window has been closed for a little while, stop

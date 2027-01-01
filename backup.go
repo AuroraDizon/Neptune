@@ -17,7 +17,11 @@ func (a *App) backupFolder() string {
 	if b, err := os.ReadFile(a.backupPlace()); err == nil && filepath.IsAbs(strings.TrimSpace(string(b))) {
 		return strings.TrimSpace(string(b))
 	}
-	return filepath.Join(filepath.Dir(a.out.docs), "Neptunia backups")
+	at := filepath.Dir(a.out.docs)
+	if old := filepath.Join(at, "Neptunia backups"); isDir(old) { // from 1.8.0 to 1.8.2, whose backups stay together with the new ones
+		return old
+	}
+	return filepath.Join(at, "Neptuna backups")
 }
 
 func (a *App) backup(w http.ResponseWriter, r *http.Request) {
@@ -31,7 +35,7 @@ func (a *App) backup(w http.ResponseWriter, r *http.Request) {
 		list := []one{}
 		es, _ := os.ReadDir(dir)
 		for _, e := range es {
-			if i, err := e.Info(); err == nil && i.Mode().IsRegular() && strings.HasPrefix(e.Name(), "Neptunia backup ") && strings.HasSuffix(e.Name(), ".zip") {
+			if i, err := e.Info(); err == nil && i.Mode().IsRegular() && (strings.HasPrefix(e.Name(), "Neptuna backup ") || strings.HasPrefix(e.Name(), "Neptunia backup ")) && strings.HasSuffix(e.Name(), ".zip") {
 				list = append(list, one{e.Name(), i.Size()})
 			}
 		}
@@ -45,7 +49,7 @@ func (a *App) backup(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "the drive it goes on isn't there", 500)
 			return
 		}
-		name := free(dir, fileName(r.URL.Query().Get("name"), "Neptunia backup"), ".zip", func(string) bool { return false })
+		name := free(dir, fileName(r.URL.Query().Get("name"), "Neptuna backup"), ".zip", func(string) bool { return false })
 		if err := writeOnce(filepath.Join(dir, name), r.Body, r.ContentLength); err != nil {
 			fail(w, err)
 			return
@@ -81,7 +85,7 @@ func (a *App) moveBackups(to string) error {
 	if err := os.MkdirAll(to, 0o755); err != nil {
 		return errors.New("That folder can't be made.")
 	}
-	f, err := os.CreateTemp(to, "neptunia-*.tmp")
+	f, err := os.CreateTemp(to, "neptuna-*.tmp")
 	if err != nil {
 		return errors.New("Nothing can be written in that folder.")
 	}
@@ -89,3 +93,5 @@ func (a *App) moveBackups(to string) error {
 	os.Remove(f.Name())
 	return write(a.backupPlace(), strings.NewReader(to), int64(len(to)))
 }
+
+func isDir(p string) bool { i, err := os.Stat(p); return err == nil && i.IsDir() }

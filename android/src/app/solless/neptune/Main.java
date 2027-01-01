@@ -302,15 +302,15 @@ public class Main extends Activity {
             }
         }
 
-        /* a backup (web/backup.js), put down in pieces before, into Documents/Neptunia backups: a new file each time */
+        /* a backup (web/backup.js), put down in pieces before, into Documents/Neptuna backups: a new file each time */
         @JavascriptInterface public boolean backup(String name) {
             File f = new File(getCacheDir(), "net/999999999.out");
             Uri u = null;
             try {
                 ContentValues v = new ContentValues();
-                v.put(NAME, Shelf.fileName(name, "Neptunia backup") + ".zip");
+                v.put(NAME, Shelf.fileName(name, "Neptuna backup") + ".zip");
                 v.put(TYPE, "application/zip");
-                v.put(FOLDER, "Documents/Neptunia backups/");
+                v.put(FOLDER, "Documents/Neptuna backups/");
                 v.put(PENDING, 1);
                 u = getContentResolver().insert(MediaStore.Files.getContentUri("external_primary"), v);
                 if (u == null) return false;

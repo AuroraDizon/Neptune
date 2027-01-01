@@ -8,7 +8,7 @@ function zip(files) { // [[name, text]] kept without squeezing
     const h = head(0x04034b50, same); out.push(h, n, b); dir.push(head(0x02014b50, [[2, 20], ...same, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]), n); at += h.length + n.length + b.length; }
   const size = dir.reduce((a, b) => a + b.length, 0); return new Blob([...out, ...dir, head(0x06054b50, [[2, 0], [2, 0], [2, files.length], [2, files.length], [4, size], [4, at], [2, 0]])], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
-function wordFile(title, chapters, author = '') { // chapters: [{name, scenes: [[paragraph, ...], ...]}], paragraphs as Neptunia stores them
+function wordFile(title, chapters, author = '') { // chapters: [{name, scenes: [[paragraph, ...], ...]}], paragraphs as Neptuna stores them
   const x = s => s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const p = (style, runs) => `<w:p><w:pPr><w:pStyle w:val="${style}"/></w:pPr>${runs}</w:p>`, r = (t, f = '') => `<w:r>${f && `<w:rPr>${f}</w:rPr>`}<w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
   const runs = h => { const on = {}; let out = ''; for (const [, tag, text] of h.matchAll(/<(\/?[bius])>|([^<]+)/g)) if (tag) on[tag.replace('/', '')] = tag[0] !== '/'; else out += r(text.replace(/&#(\d+);/g, (_, c) => String.fromCodePoint(+c)), (on.b ? '<w:b/>' : '') + (on.i ? '<w:i/>' : '') + (on.s ? '<w:strike/>' : '') + (on.u ? '<w:u w:val="single"/>' : '')); return out; };

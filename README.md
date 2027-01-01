@@ -1,4 +1,4 @@
-# Neptunia
+# Neptuna
 
 <img src="docs/neptune-page.webp" width="800" alt="A page of a novel on frosted glass, with the blue curve of Neptune behind it">
 

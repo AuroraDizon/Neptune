@@ -1,4 +1,4 @@
-"""Neptunia's logo: an antique typewriter before the planet Neptune: black enamel with gold lines, nickel, glass keys, the
+"""Neptuna's logo: an antique typewriter before the planet Neptune: black enamel with gold lines, nickel, glass keys, the
 open fan of typebars, ribbon spools and a return lever. Used by tools/emblem.py, whose metal this is made of."""
 import numpy as np
 from PIL import Image, ImageFilter

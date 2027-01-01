@@ -24,12 +24,12 @@ await until('and he sees hers',()=>T.$eval('.fivebars button:last-child',e=>e.ti
 is('her goal counts only her own',await A.evaluate(()=>neptuneState().day.n),3);
 await A.keyboard.press('Escape');is('Escape closes it',await A.$eval('#diary',e=>e.hidden));
 // a backup
-await A.tab('Backup');await A.click('[data-back=now]');const dir=O+'/wren/docs/Neptunia backups';await until('a backup',()=>fs.readdirSync(dir).length,1);const f=dir+'/'+fs.readdirSync(dir)[0];is('its name',/^Neptunia backup \d{4}-\d\d-\d\d( \d\d\.\d\d)?\.zip$/.test(path.basename(f)));
+await A.tab('Backup');await A.click('[data-back=now]');const dir=O+'/wren/docs/Neptuna backups';await until('a backup',()=>fs.readdirSync(dir).length,1);const f=dir+'/'+fs.readdirSync(dir)[0];is('its name',/^Neptuna backup \d{4}-\d\d-\d\d( \d\d\.\d\d)?\.zip$/.test(path.basename(f)));
 let ro=false;try{fs.writeFileSync(f,'x')}catch{ro=true}is('it is read-only',ro);await A.screenshot({path:O+'/backup.png'});
 await A.waitForSelector('#backdir');await A.fill('#backdir',path.join(O,'elsewhere'));await A.click('[data-back=folder]');await wait(500);await A.click('[data-back=now]');await until('another folder',()=>fs.readdirSync(O+'/elsewhere').length,1);is('the first stays',fs.existsSync(f));
 await A.fill('#backdir',O+'/wren/data/novels');await A.click('[data-back=folder]');await wait(300);is('not among the novels',fs.existsSync(O+'/wren/data/novels/x'),false);is('says why',/novels themselves/.test(await A.textContent('#toast')));
 await A.setInputFiles('#backfile',f);await A.click('[data-back=open]');await until('opened apart',async()=>{const s=await A.evaluate(()=>neptuneState());return[/^Tides, from a backup/.test(s.title),s.list.length]},[true,2]);
-await A.click('#bug');is('report a bug',await A.isVisible('dialog.ask #bugt'));await A.keyboard.press('Escape');is('the name',await A.title(),'Neptunia');
+await A.click('#bug');is('report a bug',await A.isVisible('dialog.ask #bugt'));await A.keyboard.press('Escape');is('the name',await A.title(),'Neptuna');
 await A.reload();await A.waitForSelector('body[data-ready]');is('there as soon as it opens',await A.$$eval('.fivebars button',e=>e.length),5);
 }catch(e){bad++;console.log('FAIL',e.message.slice(0,500));for(const c of b.contexts())for(const q of c.pages())await q.screenshot({path:O+'/stuck'+c.pages().indexOf(q)+'.png'}).catch(()=>{})}
 await b.close();for(const k of kids)k.kill();console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0)})();
